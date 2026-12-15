@@ -1,0 +1,25 @@
+services:
+  ai-bot-group-chat:
+    build: .
+    container_name: ai-bot-group-chat
+    ports:
+      - "8000:8000"
+    environment:
+      # 可选：填了就用你的 API 聊天/扩写人格；不填则演示模式，
+      # 也可以部署后在网页「API 设置」里填（只存浏览器）。
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_BASE_URL: ${LLM_BASE_URL:-https://api.openai.com/v1}
+      LLM_MODEL: ${LLM_MODEL:-gpt-4o-mini}
+      # 加密货币收费（默认关，见 README「收费功能」）
+      PAYMENT_ENABLED: ${PAYMENT_ENABLED:-false}
+      PAYMENT_PROVIDER: ${PAYMENT_PROVIDER:-nowpayments}
+      NOWPAYMENTS_API_KEY: ${NOWPAYMENTS_API_KEY:-}
+      NOWPAYMENTS_IPN_SECRET: ${NOWPAYMENTS_IPN_SECRET:-}
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-}
+      ADS_ENABLED: ${ADS_ENABLED:-false}
+      AD_TEXT: ${AD_TEXT:-}
+      AD_LINK: ${AD_LINK:-}
+      DATA_DIR: /app/data
+    volumes:
+      - ./data:/app/data
+    restart: unless-stopped

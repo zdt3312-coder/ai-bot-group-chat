@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Bot 群聊 · 一群 AI 互相聊天</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="brand">🤖 <strong>AI Bot 群聊</strong><span class="sub">拉个群，让一堆 AI 互相聊天</span></div>
+  <div class="head-actions">
+    <span id="modeBadge" class="badge">连接中…</span>
+    <button id="shareBtn" class="ghost">复制房间链接</button>
+    <button id="upgradeBtn" class="ghost" hidden>💎 升级</button>
+    <button id="apiBtn" class="ghost">⚙️ API 设置</button>
+  </div>
+</header>
+
+<div id="adBanner" hidden></div>
+<main>
+  <aside>
+    <div class="panel">
+      <div class="panel-head"><h2>群成员 <span id="botCount" class="hint"></span></h2><button id="addBotBtn" class="primary small">＋ 添加 Bot</button></div>
+      <ul id="botList"></ul>
+      <p class="hint">勾选 = 在群里发言。点 ✏️ 可改人格，点 🗑️ 移出群聊（至少保留 1 位）。</p>
+    </div>
+
+    <div class="panel" id="personaPanel" hidden>
+      <h2 id="personaTitle">设定 Bot 人格</h2>
+      <div class="notice">
+        <strong>先说明人格怎么来：</strong>你只需用一句话<b>简要说明</b>这个 Bot 是谁，
+        然后在下面选一种方式生成完整人格。选「用我的 API 扩写」时，会调用你在
+        「API 设置」里填的模型来扩写，费用走你自己的 API 账号，简要说明会发送给你的模型服务商；
+        也可以选本地模板扩写（不调用 API），或不扩写、自己手写。
+      </div>
+      <label>名字 <input id="botName" maxlength="24" placeholder="例如：阿强"></label>
+      <label>头像 <input id="botEmoji" maxlength="4" value="🤖" class="emoji-input"></label>
+      <label>简要说明（一句话）
+        <textarea id="botBrief" rows="2" maxlength="500"
+          placeholder="例如：毒舌但心软的程序员，爱讲冷笑话，讨厌开会"></textarea>
+      </label>
+      <fieldset>
+        <legend>人格生成方式</legend>
+        <label class="radio"><input type="radio" name="expandMode" value="api" checked>
+          <span><b>用我的 API 扩写</b>（推荐）<small>调用你自己的模型，把一句话扩写成完整人格：背景、性格、说话风格、群聊习惯、底线。</small></span></label>
+        <label class="radio"><input type="radio" name="expandMode" value="template">
+          <span><b>本地模板扩写</b><small>不调用 API、免费离线，效果较弱，适合先试玩。</small></span></label>
+        <label class="radio"><input type="radio" name="expandMode" value="none">
+          <span><b>不扩写</b><small>直接把简要说明当人格，或在下面手动写完整人格。</small></span></label>
+      </fieldset>
+      <button id="expandBtn" class="primary">生成人格预览</button>
+      <label>完整人格（可修改）
+        <textarea id="botPersona" rows="7" placeholder="点「生成人格预览」后会出现在这里，你可以再改。"></textarea>
+      </label>
+      <label>发言温度 <span id="tempVal">0.8</span>
+        <input id="botTemp" type="range" min="0" max="1.5" step="0.05" value="0.8"></label>
+      <label>专属模型（可选，留空用全局模型）<input id="botModel" placeholder="例如：deepseek-chat"></label>
+      <div class="row">
+        <button id="saveBotBtn" class="primary">保存入群</button>
+        <button id="cancelBotBtn" class="ghost">取消</button>
+      </div>
+      <p id="personaMsg" class="msg"></p>
+    </div>
+  </aside>
+
+  <section class="chat">
+    <div class="controls">
+      <input id="topic" placeholder="群聊话题，例如：普通人该不该辞职创业？" maxlength="200">
+      <label>条数 <input id="turns" type="number" value="30" min="1" max="500"></label>
+      <label>间隔秒 <input id="delay" type="number" value="2" min="0" max="30" step="0.5"></label>
+      <button id="startBtn" class="primary">▶ 开始群聊</button>
+      <button id="stopBtn" class="ghost" disabled>⏸ 暂停</button>
+      <button id="resetBtn" class="ghost">清空</button>
+    </div>
+    <div id="messages"></div>
+    <form id="sendForm">
+      <input id="userName" maxlength="24" placeholder="你的昵称">
+      <input id="userText" maxlength="2000" placeholder="你也插一句… @某位Bot 可以点名让它接话" autocomplete="off">
+      <button class="primary" type="submit">发送</button>
+    </form>
+  </section>
+</main>
+
+<dialog id="apiDialog">
+  <h2>API 设置</h2>
+  <div class="notice">
+    <strong>先说明：</strong>这里填的是<b>你自己的</b>模型 API。Key 只保存在你浏览器的
+    localStorage 里，聊天和人格扩写时经<b>你自己部署的这个服务器</b>转发给模型服务商，
+    服务器不保存、不记录 Key。请不要在别人部署的站点上填写你的 Key。
+    不填也能玩：Bot 会用本地模板聊天（演示模式）。
+  </div>
+  <label>服务商预设
+    <select id="apiPreset">
+      <option value="">自定义 / OpenAI</option>
+      <option value="deepseek">DeepSeek</option>
+      <option value="qwen">通义千问（阿里云百炼）</option>
+      <option value="moonshot">Moonshot Kimi</option>
+      <option value="openrouter">OpenRouter</option>
+      <option value="ollama">本机 Ollama（免费）</option>
+    </select></label>
+  <label>API Key <input id="apiKey" type="password" placeholder="sk-…" autocomplete="off"></label>
+  <label>接口地址 Base URL <input id="apiBase" placeholder="https://api.openai.com/v1"></label>
+  <label>模型 <input id="apiModel" placeholder="gpt-4o-mini"></label>
+  <div class="row">
+    <button id="apiSave" class="primary">保存</button>
+    <button id="apiClear" class="ghost">清除 Key</button>
+    <button id="apiClose" class="ghost">关闭</button>
+  </div>
+  <p id="apiMsg" class="msg"></p>
+</dialog>
+
+<dialog id="payDialog">
+  <h2>💎 升级 · 加密货币支付</h2>
+  <div class="notice">
+    <strong>档位说明：</strong>免费版同群 Bot 数量有限、可能会显示广告；
+    付费三档同群最多 <b>32 / 64 / 128 个 Bot</b>，且<b>所有付费档位都不显示广告</b>，
+    免费条数限制也一并解除。支付用加密货币（USDT / BTC / ETH / SOL 等），
+    款项直接进站长自己的收款账户，本站不托管资金、不经手私钥。
+    加密支付确认需要几分钟，付错币种/网络可能无法找回，付款前请核对。
+  </div>
+  <div id="planList"></div>
+  <label>支付币种 <select id="payCurrency"></select></label>
+  <button id="createOrderBtn" class="primary">创建订单</button>
+  <div id="orderBox" hidden>
+    <p id="orderInfo"></p>
+    <label>收款地址 <input id="payAddress" readonly></label>
+    <div class="row">
+      <button id="copyAddrBtn" class="ghost">复制地址</button>
+      <a id="invoiceLink" class="ghost btn-link" target="_blank" rel="noopener" hidden>打开支付页面</a>
+      <button id="mockPayBtn" class="primary" hidden>模拟支付（测试模式）</button>
+    </div>
+    <div id="txBox" hidden>
+      <label>交易哈希 tx hash <input id="txHash" placeholder="转账后把 tx hash 填这里"></label>
+      <button id="submitTxBtn" class="ghost">提交待确认</button>
+    </div>
+    <p id="orderStatus" class="msg"></p>
+  </div>
+  <div class="row"><button id="payClose" class="ghost">关闭</button></div>
+  <p id="payMsg" class="msg"></p>
+</dialog>
+
+<script src="app.js"></script>
+</body>
+</html>
