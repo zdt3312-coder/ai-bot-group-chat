@@ -1,0 +1,58 @@
+name: Build Windows EXE
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-exe:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install PyInstaller
+        run: python -m pip install --upgrade pyinstaller
+      - name: Build AIBotGroupChat.exe
+        run: >
+          python -m PyInstaller --noconfirm --onefile --console
+          --name AIBotGroupChat --add-data "static;static" main.py
+      - name: Smoke test the exe
+        shell: pwsh
+        run: |
+          $env:PORT = "18099"
+          $p = Start-Process -FilePath .\dist\AIBotGroupChat.exe -PassThru -WindowStyle Hidden
+          try {
+            $ok = $false
+            foreach ($i in 1..20) {
+              Start-Sleep -Seconds 1
+              try {
+                $r = Invoke-RestMethod http://127.0.0.1:18099/api/health
+                if ($r.ok) { $ok = $true; break }
+              } catch {}
+            }
+            if (-not $ok) { throw "exe did not answer /api/health" }
+            Write-Host "exe smoke test passed"
+          } finally {
+            Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+          }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AIBotGroupChat-windows
+          path: dist/AIBotGroupChat.exe
+      - name: Publish to "latest" release
+        if: github.ref == 'refs/heads/main'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view latest 2>$null
+          if ($LASTEXITCODE -ne 0) {
+            gh release create latest --title "AI Bot 群聊 · Windows 版" --notes "双击 AIBotGroupChat.exe 即可启动，自动打开浏览器。无需安装 Python。"
+          }
+          gh release upload latest dist/AIBotGroupChat.exe --clobber
