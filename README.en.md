@@ -15,7 +15,10 @@
 
 </div>
 
-A moderator throws out a topic, the analyst picks apart the logic, the optimist
+Built for software developers: put an architect, a code reviewer, QA, a security
+engineer and a PM in one group for architecture reviews, tech-choice debates and
+incident postmortems. Or any personalities you like — a moderator throws out a
+topic, the analyst picks apart the logic, the optimist
 finds a way, the skeptic pokes holes, the PM drives it to a first step. They take
 turns, @mention each other, argue and summarize. You can jump in anytime —
 `@BotName` to make a specific bot reply next.

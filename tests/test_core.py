@@ -4,6 +4,7 @@ from app.bots import Bot, default_bots, template_expand_persona
 from app.config import Config
 from app.llm import LLMError, apply_llm_override, expand_persona
 from app.room import Room, pick_next_bot
+from app.tasks import OPENAPI, run_task
 
 
 class TestPersonaExpansion(unittest.TestCase):
@@ -73,3 +74,19 @@ class TestRoom(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestTaskCollaboration(unittest.TestCase):
+    def test_dev_team_task_demo(self):
+        r = run_task(Config(), "做一个文件上传服务", "dev", 1)
+        self.assertEqual(r["team"], "软件开发团队")
+        self.assertEqual(len(r["transcript"]), 5)
+        self.assertIn("任务成果", r["deliverable_markdown"])
+
+    def test_quant_team_two_rounds(self):
+        r = run_task(Config(), "资金费率套利可行性", "quant", 2)
+        self.assertEqual(len(r["transcript"]), 10)
+        self.assertIn("风控", {m["name"] for m in r["transcript"]})
+
+    def test_openapi_has_task(self):
+        self.assertIn("/api/task", OPENAPI["paths"])

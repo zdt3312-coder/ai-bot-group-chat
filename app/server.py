@@ -9,6 +9,7 @@ from urllib.parse import parse_qs, urlparse
 from .llm import LLMError, apply_llm_override, expand_persona
 from .payments import PaymentError, PaymentService, verify_entitlement
 from .room import RoomManager
+from .tasks import OPENAPI, run_task, teams_public
 
 def _static_dir():
     # PyInstaller .exe unpacks bundled files to sys._MEIPASS
@@ -81,6 +82,10 @@ def make_handler(config, rooms, payments=None):
                     return self._send_json(payments.order_status(order_id, token))
                 except PaymentError as e:
                     return self._send_json({"error": str(e)}, 400)
+            if parsed.path == "/api/openapi.json":
+                return self._send_json(OPENAPI)
+            if parsed.path == "/api/teams":
+                return self._send_json(teams_public())
             if parsed.path == "/api/health":
                 return self._send_json({"ok": True, "demo_mode": config.use_demo})
             if parsed.path == "/api/state":
@@ -157,6 +162,16 @@ def make_handler(config, rooms, payments=None):
                         return self._send_json(payments.admin_confirm(
                             order_id, self.headers.get("X-Admin-Token", "")))
                     return self._send_json({"error": "not found"}, 404)
+                if path == "/api/task":
+                    task = str(data.get("task") or "").strip()
+                    if not task:
+                        return self._send_json({"error": "task 不能为空"}, 400)
+                    if len(task) > 4000:
+                        return self._send_json({"error": "task 过长（上限 4000 字）"}, 400)
+                    effective = apply_llm_override(config, data.get("llm") or data.get("api"))
+                    return self._send_json(run_task(
+                        effective, task, str(data.get("team") or "dev"),
+                        data.get("rounds", 2)))
                 room = self._room(data)
                 if path == "/api/message":
                     msg = room.add_user_message(data.get("name"), data.get("text"))

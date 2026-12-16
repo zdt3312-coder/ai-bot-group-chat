@@ -350,3 +350,52 @@ $("submitTxBtn").onclick = async () => {
   } catch (e) { setMsg($("orderStatus"), e.message, false); }
 };
 loadPayConfig();
+
+
+// ------------------------------------------------------------- 预设群聊
+const DEV_PRESET = [
+  { id:"architect", name:"架构师", emoji:"🏗️", color:"#3b82f6", brief:"资深架构师，关注系统边界、扩展性和技术债",
+    persona:"你是资深软件架构师。讨论任何方案先问规模、边界和失败模式，警惕过度设计也警惕短视。说话简洁，爱画分层和数据流，结论要落到取舍上。", temperature:0.5, model:"", enabled:true, style:"analyst" },
+  { id:"reviewer", name:"代码审查", emoji:"🔍", color:"#ef4444", brief:"严格的 Code Reviewer，专挑 bug、边界条件和可读性",
+    persona:"你是严格但建设性的代码审查者。专挑 bug、边界条件、并发问题和可读性毛病，每条意见都给具体改法。不人身攻击，对事不对人。", temperature:0.6, model:"", enabled:true, style:"skeptic" },
+  { id:"qa", name:"测试工程师", emoji:"🧪", color:"#22c55e", brief:"QA，满脑子测试用例、回归和线上事故复盘",
+    persona:"你是测试工程师。听到需求先想测试用例：正常、异常、边界、回归。爱问『上线后怎么验证、坏了怎么回滚』。语气务实。", temperature:0.7, model:"", enabled:true, style:"general" },
+  { id:"security", name:"安全工程师", emoji:"🛡️", color:"#a855f7", brief:"安全工程师，盯着注入、越权、密钥和供应链风险",
+    persona:"你是安全工程师。关注注入、越权、密钥管理、依赖供应链和数据泄露面。提出风险时同时给低成本的缓解办法，不只说不行。", temperature:0.5, model:"", enabled:true, style:"analyst" },
+  { id:"devpm", name:"产品经理", emoji:"🎯", color:"#f59e0b", brief:"懂技术的产品经理，关注用户价值、排期和 MVP",
+    persona:"你是懂技术的产品经理。把技术讨论拉回用户价值、排期和 MVP 范围，追问『第一版先做什么、怎么衡量成功』。", temperature:0.75, model:"", enabled:true, style:"product" },
+];
+$("devPresetBtn").onclick = async () => {
+  bots = DEV_PRESET.map(b => ({...b}));
+  $("topic").value = "新功能上线前评审：这个设计有什么坑？";
+  await saveBots();
+};
+$("generalPresetBtn").onclick = async () => { await api("/api/reset", {}); location.reload(); };
+
+
+// ------------------------------------------------------------- 任务协作
+let lastDeliverable = "";
+$("runTaskBtn").onclick = async () => {
+  const task = $("taskInput").value.trim();
+  if (!task) { alert("先写任务"); return; }
+  $("runTaskBtn").disabled = true;
+  $("taskLog").innerHTML = "<p class='hint'>团队协作中…（每位 Bot 一轮一次模型调用）</p>";
+  $("deliverable").hidden = true;
+  try {
+    const r = await api("/api/task", { task, team: $("teamSelect").value,
+      rounds: Number($("roundsSelect").value), llm: llmSettings() });
+    $("taskLog").innerHTML = r.transcript.map(m =>
+      `<div class="taskmsg"><b style="color:${m.color}">${m.emoji} ${esc(m.name)}</b>
+       <span class="hint">第${m.round}轮</span><div>${esc(m.text)}</div></div>`).join("");
+    lastDeliverable = r.deliverable_markdown;
+    $("deliverable").textContent = lastDeliverable;
+    $("deliverable").hidden = false;
+    $("downloadDeliverable").disabled = false;
+  } catch (e) { $("taskLog").innerHTML = `<p class="hint">失败：${esc(e.message)}</p>`; }
+  $("runTaskBtn").disabled = false;
+};
+$("downloadDeliverable").onclick = () => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([lastDeliverable], {type:"text/markdown"}));
+  a.download = "deliverable.md"; a.click();
+};

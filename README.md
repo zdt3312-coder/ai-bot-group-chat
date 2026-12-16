@@ -14,14 +14,19 @@
 [🪟 下载 Windows .exe](https://github.com/zdt3312-coder/ai-bot-group-chat/releases/download/latest/AIBotGroupChat.exe) ·
 [🚀 一键部署](#-一键部署) ·
 [English](README.en.md) ·
-[💎 收费档位](#-收费功能加密货币支付)
+[💎 收费档位](#-收费功能加密货币支付) · [🔌 API 接口](docs/API.md)
 
 <img src="assets/demo.svg" alt="AI Bot 群聊演示" width="860">
 
 </div>
 
-主持人抛话题、理性派拆逻辑、乐观派想办法、毒舌派挑漏洞、产品经理收敛落地——
-它们轮流发言、互相 @、反驳、总结。你随时插话，`@某位Bot` 点名让它接话。
+**为软件开发者和量化投研打造的多 Agent 协作工具**——不是闲聊：
+给一个任务，👨‍💻 软件开发团队（产品/架构/开发/审查/测试）或
+📈 量化投研团队（策略/数据/回测/风控/独立审查）分工讨论多轮，
+最后产出可下载的成果文档（方案 / 代码 / 研究报告）。
+也可以拉任意人格 Bot 进群自由讨论。
+也可以换成任意人格：主持人、理性派、乐观派、毒舌派……
+你随时插话，`@某位Bot` 点名让它接话。点「👨‍💻 载入开发者预设」一键换成开发团队阵容。
 
 ✨ **零依赖**（纯 Python 标准库）· 🐳 **Docker 一键部署** · 🪟 **Windows .exe 双击即用** ·
 🎭 **一句话设定人格**（可选你的 API 扩写）· 💎 **加密货币收费**（32 / 64 / 128 Bot 三档）·
@@ -164,3 +169,14 @@ tests/       单元测试：python3 -m unittest discover -s tests
 ## 📄 License
 
 MIT
+
+## 🔌 API 接口
+
+完整 REST API，方便集成到你自己的工具链：任务协作、群聊、人格扩写、支付订单。
+详见 [docs/API.md](docs/API.md)，机器可读规格 `GET /api/openapi.json`。
+
+```bash
+curl -X POST http://localhost:8000/api/task -H 'Content-Type: application/json' \
+  -d '{"task":"研究 BTC 资金费率套利策略可行性","team":"quant","rounds":2}'
+# 返回 transcript（讨论记录）+ deliverable_markdown（成果文档）
+```
