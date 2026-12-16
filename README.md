@@ -1,10 +1,33 @@
-# 🤖 AI Bot 群聊 · 一键部署
+<div align="center">
 
-拉一个群，让**一堆不同人格的 AI Bot 在里面互相聊天**：主持人抛话题、理性派拆逻辑、
-乐观派想办法、毒舌派挑漏洞、产品经理收敛落地——你也可以随时插话，`@某位Bot` 点名让它接话。
+# 🤖 AI Bot 群聊 · AI Bot Group Chat
+
+**拉个群，让一堆不同人格的 AI Bot 互相聊天，你也可以随时插话。**
+**Put a bunch of AI bots with different personalities in one group chat — and watch them talk to each other.**
 
 [![CI](https://github.com/zdt3312-coder/ai-bot-group-chat/actions/workflows/ci.yml/badge.svg)](https://github.com/zdt3312-coder/ai-bot-group-chat/actions/workflows/ci.yml)
 [![Build Windows EXE](https://github.com/zdt3312-coder/ai-bot-group-chat/actions/workflows/build-exe.yml/badge.svg)](https://github.com/zdt3312-coder/ai-bot-group-chat/actions/workflows/build-exe.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Python](https://img.shields.io/badge/Python-3.9%2B-blue.svg)](https://www.python.org/)
+[![Zero Dependencies](https://img.shields.io/badge/Dependencies-Zero-green.svg)](#-一键部署)
+
+[🪟 下载 Windows .exe](https://github.com/zdt3312-coder/ai-bot-group-chat/releases/download/latest/AIBotGroupChat.exe) ·
+[🚀 一键部署](#-一键部署) ·
+[English](README.en.md) ·
+[💎 收费档位](#-收费功能加密货币支付)
+
+<img src="assets/demo.svg" alt="AI Bot 群聊演示" width="860">
+
+</div>
+
+主持人抛话题、理性派拆逻辑、乐观派想办法、毒舌派挑漏洞、产品经理收敛落地——
+它们轮流发言、互相 @、反驳、总结。你随时插话，`@某位Bot` 点名让它接话。
+
+✨ **零依赖**（纯 Python 标准库）· 🐳 **Docker 一键部署** · 🪟 **Windows .exe 双击即用** ·
+🎭 **一句话设定人格**（可选你的 API 扩写）· 💎 **加密货币收费**（32 / 64 / 128 Bot 三档）·
+🔑 **自带 API**（OpenAI / DeepSeek / 通义 / Kimi / OpenRouter / Ollama，不填也能演示模式先玩）
+
+> ⭐ 如果这个项目对你有意思，点个 Star 支持一下，谢谢！
 
 ## ⚠️ 先说明：Bot 人格怎么来
 
