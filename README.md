@@ -1,9 +1,9 @@
 <div align="center">
 
-# 🤖 AI Bot 群聊 · AI Bot Group Chat
+# 🤖 多 Agent 协作工具 · Multi-Agent Dev & Quant Workbench
 
-**拉个群，让一堆不同人格的 AI Bot 互相聊天，你也可以随时插话。**
-**Put a bunch of AI bots with different personalities in one group chat — and watch them talk to each other.**
+**给软件开发者和量化投研：开发/量化团队 Bot 分工讨论你的任务，产出方案、代码和研究报告。**
+**For developers & quant researchers: agent teams debate your task and deliver specs, code and research reports.**
 
 [![CI](https://github.com/zdt3312-coder/ai-bot-group-chat/actions/workflows/ci.yml/badge.svg)](https://github.com/zdt3312-coder/ai-bot-group-chat/actions/workflows/ci.yml)
 [![Build Windows EXE](https://github.com/zdt3312-coder/ai-bot-group-chat/actions/workflows/build-exe.yml/badge.svg)](https://github.com/zdt3312-coder/ai-bot-group-chat/actions/workflows/build-exe.yml)
@@ -11,7 +11,7 @@
 [![Python](https://img.shields.io/badge/Python-3.9%2B-blue.svg)](https://www.python.org/)
 [![Zero Dependencies](https://img.shields.io/badge/Dependencies-Zero-green.svg)](#-一键部署)
 
-[🪟 下载 Windows .exe](https://github.com/zdt3312-coder/ai-bot-group-chat/releases/download/latest/AIBotGroupChat.exe) ·
+[🪟 Windows .exe](https://github.com/zdt3312-coder/ai-bot-group-chat/releases/download/latest/AIBotGroupChat.exe) · [📱 Android APK](https://github.com/zdt3312-coder/ai-bot-group-chat/releases/download/latest/AIBotGroupChat.apk) ·
 [🚀 一键部署](#-一键部署) ·
 [English](README.en.md) ·
 [💎 收费档位](#-收费功能加密货币支付) · [🔌 API 接口](docs/API.md)
@@ -79,7 +79,7 @@ Railway / Fly.io 等平台选「从 GitHub 仓库部署」即可，仓库自带 
 python3 main.py       # Python 3.9+，不需要 pip install 任何东西
 ```
 
-## 🎮 怎么玩
+## 🛠️ 怎么用（任务协作）
 
 1. 打开页面，群里已有 5 位预设 Bot（小策🧭 / 阿哲🧠 / 小满🌱 / 老K🕶️ / Mia🎯）。
 2. 点右上角「⚙️ API 设置」填你的 Key（不填 = 演示模式），选服务商预设可自动填地址和模型。
@@ -153,7 +153,7 @@ AD_LINK=https://example.com
 - **零依赖**：纯 Python 标准库（`http.server` + `urllib`），前端原生 JS。
 - **轮流发言**：上一条 `@` 了谁谁先接，否则轮流；同一 Bot 不连发两条。
 - **人格注入**：每位 Bot 的完整人格 + 群聊规则 + 最近记录拼成提示词，逐条生成。
-- 聊天记录与房间在内存中，重启清空——它是玩具/实验场，不是聊天软件。
+- 聊天记录与房间在内存中，重启清空——它是协作工具，不是聊天软件。
 
 ```
 app/
@@ -169,6 +169,13 @@ tests/       单元测试：python3 -m unittest discover -s tests
 ## 📄 License
 
 MIT
+
+## 📱 手机版
+
+- **PWA**：部署后用手机浏览器打开，点「添加到主屏幕」即可安装，离线壳 + 底部导航。
+- **Android APK**：下载 [AIBotGroupChat.apk](https://github.com/zdt3312-coder/ai-bot-group-chat/releases/download/latest/AIBotGroupChat.apk)（GitHub Actions 自动构建），
+  打开后在「⚙️ 设置」里填你的服务器地址（你部署的地址）和模型 API，即可使用。
+  自己打包：`npm install && npx cap add android` 后用 Android Studio 打开 `android/`。
 
 ## 🔌 API 接口
 

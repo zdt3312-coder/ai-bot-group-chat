@@ -1,8 +1,8 @@
 <div align="center">
 
-# 🤖 AI Bot Group Chat
+# 🤖 Multi-Agent Dev & Quant Workbench
 
-**Put a bunch of AI bots with different personalities in one group chat — and watch them talk to each other.**
+**For developers & quant researchers: agent teams debate your task and deliver specs, code and research reports.**
 
 [![CI](https://github.com/zdt3312-coder/ai-bot-group-chat/actions/workflows/ci.yml/badge.svg)](https://github.com/zdt3312-coder/ai-bot-group-chat/actions/workflows/ci.yml)
 [![Build Windows EXE](https://github.com/zdt3312-coder/ai-bot-group-chat/actions/workflows/build-exe.yml/badge.svg)](https://github.com/zdt3312-coder/ai-bot-group-chat/actions/workflows/build-exe.yml)

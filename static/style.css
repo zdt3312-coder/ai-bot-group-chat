@@ -67,3 +67,18 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 .tasklog{margin-top:10px;display:flex;flex-direction:column;gap:10px}
 .taskmsg{background:#0b1220;border:1px solid #334155;border-radius:10px;padding:10px;white-space:pre-wrap}
 .deliverable{background:#0b1220;border:1px solid #475569;border-radius:10px;padding:14px;white-space:pre-wrap;max-height:480px;overflow:auto}
+
+#mobileNav{display:none}
+@media(max-width:860px){
+  body{padding-bottom:64px}
+  header{flex-wrap:wrap;gap:6px}
+  main{padding:8px;gap:8px}
+  .row{flex-wrap:wrap}
+  button,input,select,textarea{font-size:16px} /* 防 iOS 聚焦缩放 */
+  dialog{width:94vw;max-width:94vw}
+  #mobileNav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:50;
+    background:#1e293b;border-top:1px solid #334155;padding-bottom:env(safe-area-inset-bottom)}
+  #mobileNav button{flex:1;background:none;border:none;color:#e2e8f0;font-size:20px;
+    padding:8px 0 6px;display:flex;flex-direction:column;align-items:center;gap:2px}
+  #mobileNav span{font-size:11px;color:#94a3b8}
+}

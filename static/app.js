@@ -15,8 +15,11 @@ function llmSettings() {
   try { return JSON.parse(localStorage.getItem("aibot-llm") || "{}"); }
   catch { return {}; }
 }
+function serverBase() {
+  return (localStorage.getItem("aibot-server") || "").replace(/\/$/, "");
+}
 async function api(path, body) {
-  const res = await fetch(path, {
+  const res = await fetch(serverBase() + path, {
     method: "POST", headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ room, ...body }),
   });
@@ -149,7 +152,8 @@ $("apiSave").onclick = () => {
     base_url: $("apiBase").value.trim(),
     model: $("apiModel").value.trim(),
   }));
-  setMsg($("apiMsg"), "已保存到你的浏览器。开始群聊和人格扩写都会用这套 API。", true);
+  localStorage.setItem("aibot-server", $("serverBase").value.trim().replace(/\/$/, ""));
+  setMsg($("apiMsg"), "已保存到你的浏览器。任务协作、群聊和人格扩写都会用这套设置。", true);
   updateModeBadge();
 };
 $("apiClear").onclick = () => {
@@ -188,7 +192,7 @@ function appendMessage(m) {
 }
 async function poll(full) {
   try {
-    const res = await fetch(`/api/state?room=${encodeURIComponent(room)}&after=${full ? 0 : lastMsgId}`);
+    const res = await fetch(`${serverBase()}/api/state?room=${encodeURIComponent(room)}&after=${full ? 0 : lastMsgId}`);
     const state = await res.json();
     if (full) { $("messages").innerHTML = ""; lastMsgId = 0; }
     for (const m of state.messages) { appendMessage(m); lastMsgId = Math.max(lastMsgId, m.id); }
@@ -248,7 +252,7 @@ let payConfig = null, currentOrder = null, orderTimer = null;
 async function loadPayConfig() {
   try {
     const q = `?client_id=${encodeURIComponent(clientId())}&entitlement=${encodeURIComponent(entitlement())}`;
-    payConfig = await (await fetch("/api/payments/config" + q)).json();
+    payConfig = await (await fetch(serverBase() + "/api/payments/config" + q)).json();
   } catch { return; }
   const btn = $("upgradeBtn");
   if (payConfig.enabled) {
@@ -322,7 +326,7 @@ async function pollOrder() {
   if (!currentOrder) return;
   try {
     const q = `?client_token=${encodeURIComponent(currentOrder.client_token)}`;
-    const st = await (await fetch(`/api/payments/orders/${currentOrder.id}${q}`)).json();
+    const st = await (await fetch(`${serverBase()}/api/payments/orders/${currentOrder.id}${q}`)).json();
     if (st.status === "paid" && st.entitlement) {
       localStorage.setItem("aibot-entitlement", st.entitlement);
       clearInterval(orderTimer);
@@ -399,3 +403,16 @@ $("downloadDeliverable").onclick = () => {
   a.href = URL.createObjectURL(new Blob([lastDeliverable], {type:"text/markdown"}));
   a.download = "deliverable.md"; a.click();
 };
+
+
+// ------------------------------------------------------------- 手机版 PWA
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+  navigator.serviceWorker.register("sw.js").catch(() => {});
+}
+let deferredInstall = null;
+window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferredInstall = e; });
+document.querySelectorAll("#mobileNav button[data-target]").forEach((b) => {
+  b.onclick = () => document.querySelector(b.dataset.target)
+    ?.scrollIntoView({ behavior: "smooth", block: "start" });
+});
+$("mobileApiBtn").onclick = () => { $("serverBase").value = serverBase(); $("apiDialog").showModal(); };

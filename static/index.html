@@ -3,7 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AI Bot 群聊 · 一群 AI 互相聊天</title>
+<title>多 Agent 协作工具 · 开发/量化团队</title>
+<meta name="theme-color" content="#0f172a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -82,6 +89,12 @@
     </form>
   </section>
 </main>
+<nav id="mobileNav">
+  <button data-target=".taskcard">🛠️<span>任务</span></button>
+  <button data-target=".chat">💬<span>群聊</span></button>
+  <button data-target="aside">🤖<span>团队</span></button>
+  <button id="mobileApiBtn">⚙️<span>设置</span></button>
+</nav>
 
 <dialog id="apiDialog">
   <h2>API 设置</h2>
@@ -103,6 +116,8 @@
   <label>API Key <input id="apiKey" type="password" placeholder="sk-…" autocomplete="off"></label>
   <label>接口地址 Base URL <input id="apiBase" placeholder="https://api.openai.com/v1"></label>
   <label>模型 <input id="apiModel" placeholder="gpt-4o-mini"></label>
+  <label>服务器地址（手机 App / PWA 连你的部署时填，网页版留空）
+    <input id="serverBase" placeholder="https://your-server.example.com"></label>
   <div class="row">
     <button id="apiSave" class="primary">保存</button>
     <button id="apiClear" class="ghost">清除 Key</button>

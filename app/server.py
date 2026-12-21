@@ -20,7 +20,9 @@ def _static_dir():
 
 STATIC_DIR = _static_dir()
 _CONTENT_TYPES = {".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8",
-                  ".js": "application/javascript; charset=utf-8"}
+                  ".js": "application/javascript; charset=utf-8",
+                  ".webmanifest": "application/manifest+json; charset=utf-8",
+                  ".svg": "image/svg+xml"}
 
 
 def make_handler(config, rooms, payments=None):
@@ -37,8 +39,17 @@ def make_handler(config, rooms, payments=None):
             self.send_response(status)
             self.send_header("Content-Type", "application/json; charset=utf-8")
             self.send_header("Content-Length", str(len(body)))
+            self.send_header("Access-Control-Allow-Origin", "*")
             self.end_headers()
             self.wfile.write(body)
+
+        def do_OPTIONS(self):  # 手机 App 跨域预检
+            self.send_response(204)
+            self.send_header("Access-Control-Allow-Origin", "*")
+            self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+            self.send_header("Access-Control-Allow-Headers", "Content-Type, X-Admin-Token")
+            self.send_header("Content-Length", "0")
+            self.end_headers()
 
         def _read_json(self):
             length = int(self.headers.get("Content-Length") or 0)
@@ -97,7 +108,7 @@ def make_handler(config, rooms, payments=None):
                     after = 0
                 return self._send_json(room.state(after_id=after))
             name = "index.html" if parsed.path in ("/", "") else parsed.path.lstrip("/")
-            if name not in ("index.html", "style.css", "app.js"):
+            if name not in ("index.html", "style.css", "app.js", "manifest.webmanifest", "sw.js", "icon.svg"):
                 return self._send_json({"error": "not found"}, 404)
             path = os.path.join(STATIC_DIR, name)
             try:
