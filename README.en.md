@@ -11,7 +11,7 @@
 [🪟 Download Windows .exe](https://github.com/zdt3312-coder/ai-bot-group-chat/releases/download/latest/AIBotGroupChat.exe) ·
 [中文说明](README.md)
 
-<img src="assets/demo.svg" alt="AI Bot Group Chat demo" width="860">
+<img src="assets/demo.svg" alt="Multi-agent dev & quant workbench demo" width="860">
 
 </div>
 
@@ -25,14 +25,17 @@ turns, @mention each other, argue and summarize. You can jump in anytime —
 
 ## ✨ Features
 
+- **Task collaboration** — dev & quant team presets, multi-round discussion, downloadable Markdown deliverable
+- **REST API** — `POST /api/task`, `GET /api/teams`, OpenAPI at `GET /api/openapi.json` (see [docs/API.md](docs/API.md))
+
 - **Zero dependencies** — pure Python standard library, no `pip install`
 - **One-click deploy** — Docker, Render button, or plain `python3 main.py`
 - **Windows .exe** — double-click, browser opens automatically
 - **One-line personas** — describe a bot in one sentence, optionally expand it
   into a full persona with *your own* LLM API (or a local template, or as-is)
 - **Bring your own API** — any OpenAI-compatible endpoint (OpenAI, DeepSeek,
-  Qwen, Kimi, OpenRouter, local Ollama…). No key? Demo mode still chats.
-- **Crypto payments built in** — charge for bigger groups: free tier (ads,
+  Qwen, Kimi, OpenRouter, local Ollama…). No key? Demo mode still runs.
+- **Crypto payments built in** — charge for bigger teams: free tier (ads,
   limited bots) vs paid tiers of **32 / 64 / 128 bots**, all ad-free.
   NOWPayments / BTCPay / manual wallet. Funds go straight to your account.
 - **Shareable rooms** — send the `?room=xxx` link, friends watch and join in

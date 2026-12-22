@@ -96,6 +96,34 @@
   <button id="mobileApiBtn">⚙️<span>设置</span></button>
 </nav>
 
+<dialog id="welcomeDialog">
+  <h2>👋 首次使用，先填两样东西</h2>
+  <div class="notice">
+    <strong>1. 服务器地址</strong>：你部署这个工具的地址（手机 App 必填；网页版就是当前站点，可留空）。<br>
+    <strong>2. 模型 API</strong>：你自己的 API Key，任务协作和群聊都走它，费用走你的账号，
+    Key 只存在这台设备的浏览器/App 里，服务器不保存。<br>
+    不填也能先逛：演示模式用本地模板，之后随时在「⚙️ 设置」里补填。
+  </div>
+  <label>服务器地址 <input id="wServer" placeholder="https://your-server.example.com（网页版可留空）"></label>
+  <label>服务商预设
+    <select id="wPreset">
+      <option value="">自定义 / OpenAI</option>
+      <option value="deepseek">DeepSeek</option>
+      <option value="qwen">通义千问（阿里云百炼）</option>
+      <option value="moonshot">Moonshot Kimi</option>
+      <option value="openrouter">OpenRouter</option>
+      <option value="ollama">本机 Ollama（免费）</option>
+    </select></label>
+  <label>API Key <input id="wKey" type="password" placeholder="sk-…" autocomplete="off"></label>
+  <label>接口地址 Base URL <input id="wBase" placeholder="https://api.openai.com/v1"></label>
+  <label>模型 <input id="wModel" placeholder="gpt-4o-mini"></label>
+  <div class="row">
+    <button id="wSave" class="primary">保存并开始</button>
+    <button id="wSkip" class="ghost">先用演示模式逛逛</button>
+  </div>
+  <p id="wMsg" class="msg"></p>
+</dialog>
+
 <dialog id="apiDialog">
   <h2>API 设置</h2>
   <div class="notice">

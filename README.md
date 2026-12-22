@@ -16,7 +16,7 @@
 [English](README.en.md) ·
 [💎 收费档位](#-收费功能加密货币支付) · [🔌 API 接口](docs/API.md)
 
-<img src="assets/demo.svg" alt="AI Bot 群聊演示" width="860">
+<img src="assets/demo.svg" alt="多 Agent 协作工具演示：开发/量化团队任务协作" width="860">
 
 </div>
 
@@ -24,9 +24,8 @@
 给一个任务，👨‍💻 软件开发团队（产品/架构/开发/审查/测试）或
 📈 量化投研团队（策略/数据/回测/风控/独立审查）分工讨论多轮，
 最后产出可下载的成果文档（方案 / 代码 / 研究报告）。
-也可以拉任意人格 Bot 进群自由讨论。
-也可以换成任意人格：主持人、理性派、乐观派、毒舌派……
-你随时插话，`@某位Bot` 点名让它接话。点「👨‍💻 载入开发者预设」一键换成开发团队阵容。
+通用群聊是次要形态：也可以拉任意人格 Bot 进群自由讨论，你随时插话，
+`@某位Bot` 点名让它接话。
 
 ✨ **零依赖**（纯 Python 标准库）· 🐳 **Docker 一键部署** · 🪟 **Windows .exe 双击即用** ·
 🎭 **一句话设定人格**（可选你的 API 扩写）· 💎 **加密货币收费**（32 / 64 / 128 Bot 三档）·
@@ -79,11 +78,23 @@ Railway / Fly.io 等平台选「从 GitHub 仓库部署」即可，仓库自带 
 python3 main.py       # Python 3.9+，不需要 pip install 任何东西
 ```
 
+
+## 🔌 API 接口
+
+完整 REST API，方便集成到你自己的工具链：任务协作、群聊、人格扩写、支付订单。
+详见 [docs/API.md](docs/API.md)，机器可读规格 `GET /api/openapi.json`。
+
+```bash
+curl -X POST http://localhost:8000/api/task -H 'Content-Type: application/json' \
+  -d '{"task":"研究 BTC 资金费率套利策略可行性","team":"quant","rounds":2}'
+# 返回 transcript（讨论记录）+ deliverable_markdown（成果文档）
+```
+
 ## 🛠️ 怎么用（任务协作）
 
-1. 打开页面，群里已有 5 位预设 Bot（小策🧭 / 阿哲🧠 / 小满🌱 / 老K🕶️ / Mia🎯）。
+1. 打开页面，载入开发团队或量化团队预设（也可自建任意人格阵容）。
 2. 点右上角「⚙️ API 设置」填你的 Key（不填 = 演示模式），选服务商预设可自动填地址和模型。
-3. 输入话题、条数、发言间隔，点「▶ 开始群聊」，看它们互相 @、反驳、总结。
+3. 输入任务与讨论轮数，点开始；团队分工讨论、互相 @、反驳、收敛，产出可下载的成果 Markdown。通用群聊则输入话题、条数、发言间隔即可。
 4. 你随时在底部插话；`@老K` 这样点名，下一条就由它接。
 5. 「＋ 添加 Bot」：起名字 → 一句话简要说明 → 选扩写方式 → 预览改一改 → 保存入群。
    每位 Bot 还能单独设发言温度和专属模型（例如让毒舌派用便宜模型、主持人用强模型）。
@@ -176,14 +187,3 @@ MIT
 - **Android APK**：下载 [AIBotGroupChat.apk](https://github.com/zdt3312-coder/ai-bot-group-chat/releases/download/latest/AIBotGroupChat.apk)（GitHub Actions 自动构建），
   打开后在「⚙️ 设置」里填你的服务器地址（你部署的地址）和模型 API，即可使用。
   自己打包：`npm install && npx cap add android` 后用 Android Studio 打开 `android/`。
-
-## 🔌 API 接口
-
-完整 REST API，方便集成到你自己的工具链：任务协作、群聊、人格扩写、支付订单。
-详见 [docs/API.md](docs/API.md)，机器可读规格 `GET /api/openapi.json`。
-
-```bash
-curl -X POST http://localhost:8000/api/task -H 'Content-Type: application/json' \
-  -d '{"task":"研究 BTC 资金费率套利策略可行性","team":"quant","rounds":2}'
-# 返回 transcript（讨论记录）+ deliverable_markdown（成果文档）
-```

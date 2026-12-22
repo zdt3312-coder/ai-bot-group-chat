@@ -416,3 +416,40 @@ document.querySelectorAll("#mobileNav button[data-target]").forEach((b) => {
     ?.scrollIntoView({ behavior: "smooth", block: "start" });
 });
 $("mobileApiBtn").onclick = () => { $("serverBase").value = serverBase(); $("apiDialog").showModal(); };
+
+
+// ------------------------------------------------------------- 首次使用引导
+function maybeShowWelcome() {
+  const done = localStorage.getItem("aibot-onboarded");
+  const hasKey = !!llmSettings().api_key;
+  const hasServer = !!serverBase();
+  if (done || (hasKey && hasServer)) return;
+  $("wServer").value = serverBase();
+  const cur = llmSettings();
+  $("wKey").value = cur.api_key || "";
+  $("wBase").value = cur.base_url || "";
+  $("wModel").value = cur.model || "";
+  $("welcomeDialog").showModal();
+}
+$("wPreset").onchange = () => {
+  const p = PRESETS[$("wPreset").value];
+  if (p) { $("wBase").value = p[0]; $("wModel").value = p[1]; }
+};
+$("wSave").onclick = () => {
+  localStorage.setItem("aibot-server", $("wServer").value.trim().replace(/\/$/, ""));
+  localStorage.setItem("aibot-llm", JSON.stringify({
+    api_key: $("wKey").value.trim(),
+    base_url: $("wBase").value.trim(),
+    model: $("wModel").value.trim(),
+  }));
+  localStorage.setItem("aibot-onboarded", "1");
+  $("welcomeDialog").close();
+  updateModeBadge();
+  poll(true).catch(() => {});
+  loadPayConfig().catch(() => {});
+};
+$("wSkip").onclick = () => {
+  localStorage.setItem("aibot-onboarded", "1");
+  $("welcomeDialog").close();
+};
+maybeShowWelcome();
